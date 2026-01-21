@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber-Journey | Group 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --primary-cyan: #00f2fe; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #030712; color: white; overflow: hidden; cursor: crosshair; }
+        .main-bg {
+            background: linear-gradient(rgba(3, 7, 18, 0.4), rgba(3, 7, 18, 0.8)), 
+                        url('https://i.postimg.cc/vHYC8Cs7/slider-bg2-1.jpg');
+            background-size: cover; background-position: center; height: 100vh; width: 100vw;
+        }
+        .glass-panel { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; }
+        .nav-icon { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .nav-icon:hover { transform: translateY(-15px) scale(1.05); filter: drop-shadow(0 0 20px var(--primary-cyan)); }
+        
+        .bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; margin-bottom: 8px; font-size: 1.1rem; animation: slideUp 0.3s ease; }
+        .bot-bubble { background: rgba(255,255,255,0.1); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid rgba(0, 242, 254, 0.2); }
+        .user-bubble { background: #007bff; align-self: flex-end; border-bottom-right-radius: 2px; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .typing { display: flex; gap: 4px; padding: 10px; }
+        .dot { width: 6px; height: 6px; background: #00f2fe; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+
+        .hacker-flicker { animation: flicker 0.15s infinite; }
+        @keyframes flicker { 0% { background: rgba(255, 0, 0, 0.2); } 50% { background: transparent; } 100% { background: rgba(255, 0, 0, 0.2); } }
+        
+        .console-text { font-family: monospace; font-size: 10px; color: #00f2fe; opacity: 0.4; }
+    </style>
+</head>
+<body>
+
+    <div class="main-bg flex items-center justify-center">
+        <div id="hub-ui" class="text-center z-10">
+            <h1 class="text-7xl font-extrabold mb-4 tracking-tighter italic">GROUP 1</h1>
+            <p class="text-cyan-400 font-medium tracking-[0.3em] mb-16 uppercase opacity-80 italic underline decoration-cyan-500 underline-offset-8">Cybersecurity Initiative</p>
+            
+            <div class="flex items-end justify-center gap-16 md:gap-32">
+                <div onclick="playSound(880); openModule('info')" class="group cursor-pointer flex flex-col items-center">
+                    <img src="https://i.postimg.cc/BQ2BjBTF/paper-removebg-preview.png" class="nav-icon w-40 h-auto">
+                    <div class="mt-4 text-xs font-bold opacity-0 group-hover:opacity-100 uppercase tracking-widest text-cyan-400">The Files</div>
+                </div>
+                <div onclick="playSound(1000); openModule('game')" class="group cursor-pointer flex flex-col items-center">
+                    <img src="https://i.postimg.cc/YSd3p21L/controller-removebg-preview.png" class="nav-icon w-56 h-auto">
+                    <div class="mt-4 px-10 py-4 bg-white text-black font-extrabold rounded-full hover:bg-cyan-400 transition-all uppercase">Start Mission</div>
+                </div>
+                <div onclick="playSound(880); openModule('practices')" class="group cursor-pointer flex flex-col items-center">
+                    <img src="https://i.postimg.cc/cLm7m1k2/notepad-removebg-preview.png" class="nav-icon w-40 h-auto">
+                    <div class="mt-4 text-xs font-bold opacity-0 group-hover:opacity-100 uppercase tracking-widest text-cyan-400">The Manual</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="module-overlay" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+            <div id="module-panel" class="glass-panel w-full max-w-2xl h-[85vh] flex flex-col relative shadow-2xl">
+                <button onclick="playSound(440); closeModule()" class="absolute top-4 right-6 text-2xl opacity-50 hover:opacity-100 z-[70]">×</button>
+                <div id="module-content" class="p-8 flex-1 flex flex-col overflow-y-auto"></div>
+                <div class="p-2 console-text border-t border-white/5 overflow-hidden whitespace-nowrap">
+                    SYSTEM://ROOT/APEX_OS/CHAT_LOG... 0x882194 ERR_NONE... ENCRYPTED_TUNNEL_ACTIVE
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const overlay = document.getElementById('module-overlay');
+        const container = document.getElementById('module-content');
+        const panel = document.getElementById('module-panel');
+        let gameStep = 0;
+
+        // RESTORED SOUND SYSTEM
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq = 600) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function openModule(type) {
+            overlay.classList.remove('hidden');
+            panel.classList.remove('hacker-flicker');
+            if(type === 'info') {
+                container.innerHTML = `<h2 class="text-3xl font-bold mb-6 text-cyan-400 italic">Cybersecurity & Privacy</h2><p class="text-lg opacity-90 leading-relaxed">Listen, cybersecurity is our shield. Take <span class="font-bold text-white">Ransomware</span> for example—it's a virus that <span class="text-cyan-300">blocks access to your system</span> until you pay up. We also need <span class="font-bold text-white">Data Integrity</span> to make sure our info stays accurate and untampered.</p>`;
+            } else if (type === 'practices') {
+                container.innerHTML = `<h2 class="text-3xl font-bold mb-6 text-yellow-400 italic">The Handbook</h2><p class="text-lg opacity-90 leading-relaxed">1. Spotting a fake email? <span class="font-bold text-white uppercase underline">Close your browser immediately</span>. <br><br>2. Public Wi-Fi <span class="font-bold text-white">lacks encryption</span>, making it unsafe for banking or logins.</p>`;
+            } else {
+                showBriefing();
+            }
+        }
+
+        function showBriefing() {
+            container.innerHTML = `
+                <div class="text-center my-auto">
+                    <h2 class="text-4xl font-black mb-4 uppercase text-white">Incoming Signal...</h2>
+                    <p class="text-xl opacity-80 mb-8 italic">"Hey. You've read the files, right? Let's see if you're as smart as you think you are. Answer my questions and don't make me wait."</p>
+                    <button onclick="playSound(1200); startGameChat()" class="bg-blue-600 px-10 py-4 rounded-full font-bold uppercase tracking-widest hover:scale-105 transition">Start Chat</button>
+                </div>`;
+        }
+
+        const mission = [
+            { bot: "Yo! Name's Apex. I've been watching you. What's your name? What should I call you?", type: "input" },
+            { bot: "Nice name. Let's see if you're worth my time. Say you're at a cafe. Safe to check your bank account on 'Free Public Wi-Fi'?", choices: ["Sure, why not", "No way, it's a trap"], correct: "No way, it's a trap", resp: "Spot on. Public Wi-Fi has no encryption—anyone can sniff your data." },
+            { bot: "Correct. What do you call a virus that locks your files and hihingan ka ng pera to unlock them?", choices: ["Ransomware", "Just a glitch"], correct: "Ransomware", resp: "Yup. Ransomware. It literally blocks access to your system until you pay." },
+            { bot: "Next. You get a suspicious email: 'Account hacked. Click here.' What's the protocol?", choices: ["Click it fast", "Close the browser immediately"], correct: "Close the browser immediately", resp: "Exactly. Close the browser immediately. Don't let them in." },
+            { bot: "Last one. Why do we even care about 'Data Integrity'?", choices: ["To keep data accurate/untampered", "To make my PC faster"], correct: "To keep data accurate/untampered", resp: "Bingo. Integrity means no one messed with your info." }
+        ];
+
+        function startGameChat() {
+            gameStep = 0;
+            container.innerHTML = `<div id="chat-window" class="flex flex-col space-y-2 mb-4"></div><div id="input-container" class="mt-auto pt-4"></div>`;
+            renderStep();
+        }
+
+        function showTyping(callback) {
+            const chat = document.getElementById('chat-window');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = "typing-dots";
+            typingDiv.className = "typing";
+            typingDiv.innerHTML = `<div class="dot"></div><div class="dot"></div><div class="dot"></div>`;
+            chat.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+            setTimeout(() => { typingDiv.remove(); callback(); }, 1200);
+        }
+
+        function renderStep() {
+            showTyping(() => {
+                playSound(600); // MESSAGE IN SOUND
+                const step = mission[gameStep];
+                const chat = document.getElementById('chat-window');
+                const botBubble = document.createElement('div');
+                botBubble.className = "bubble bot-bubble";
+                botBubble.innerHTML = `<p class="text-xs opacity-50 mb-1">Apex</p>${step.bot}`;
+                chat.appendChild(botBubble);
+                
+                const inputArea = document.getElementById('input-container');
+                inputArea.innerHTML = ""; 
+
+                if(step.type === 'input') {
+                    inputArea.innerHTML = `<div class="flex gap-2"><input id="user-text" type="text" class="flex-1 bg-white/10 p-4 rounded-xl outline-none border border-white/20" placeholder="Type name here..."><button onclick="playSound(1000); handleInput()" class="bg-blue-600 px-6 rounded-xl font-bold">SEND</button></div>`;
+                } else {
+                    step.choices.forEach(c => {
+                        const btn = document.createElement('button');
+                        btn.className = "bg-white/5 border border-white/10 p-4 rounded-xl text-left hover:bg-blue-600 transition font-bold mb-2 w-full";
+                        btn.innerText = c;
+                        btn.onclick = () => { playSound(1000); checkAnswer(c); };
+                        inputArea.appendChild(btn);
+                    });
+                }
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function handleInput() {
+            const inputField = document.getElementById('user-text');
+            const val = inputField.value.trim();
+            if(!val) return;
+            
+            const chat = document.getElementById('chat-window');
+            const userBubble = document.createElement('div');
+            userBubble.className = "bubble user-bubble";
+            userBubble.innerText = val;
+            chat.appendChild(userBubble);
+            
+            gameStep++;
+            renderStep();
+        }
+
+        function checkAnswer(ans) {
+            const step = mission[gameStep];
+            const chat = document.getElementById('chat-window');
+            document.getElementById('input-container').innerHTML = "";
+
+            const userBubble = document.createElement('div');
+            userBubble.className = "bubble user-bubble";
+            userBubble.innerText = ans;
+            chat.appendChild(userBubble);
+
+            if(ans === step.correct) {
+                const respBubble = document.createElement('div');
+                respBubble.className = "bubble bot-bubble italic text-cyan-300";
+                respBubble.innerText = step.resp;
+                chat.appendChild(respBubble);
+                gameStep++;
+                if(gameStep < mission.length) setTimeout(renderStep, 1000);
+                else setTimeout(finishGame, 1500);
+            } else {
+                playSound(200); // FAIL SOUND
+                const error = document.createElement('div');
+                error.className = "bubble bot-bubble text-red-400 font-bold";
+                error.innerText = "FAIL. Resetting connection. Read the manual again!";
+                chat.appendChild(error);
+                setTimeout(startGameChat, 3000);
+            }
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function finishGame() {
+            playSound(300); // REVEAL SOUND
+            panel.classList.add('hacker-flicker');
+            container.innerHTML = `
+                <div class="text-center my-auto">
+                    <h2 class="text-5xl font-black text-red-500 mb-4 tracking-tighter uppercase">ACCESS EXPOSED</h2>
+                    <p class="text-xl opacity-80 mb-10 italic">
+                        "Not bad. You're sharper than I thought. Full disclosure? I'm the one who's been trying to get into your system this whole time. I was testing you. Stay smart, or next time, I won't just be 'chatting'."
+                    </p>
+                    <p class="text-green-400 font-bold mb-8 underline">Apex has left the server.</p>
+                    <button onclick="playSound(440); closeModule()" class="bg-white text-black px-12 py-4 rounded-full font-extrabold uppercase hover:bg-red-500 hover:text-white transition-all">Logout Securely</button>
+                </div>`;
+        }
+
+        function closeModule() { overlay.classList.add('hidden'); panel.classList.remove('hacker-flicker'); }
+    </script>
+</body>
+</html>
