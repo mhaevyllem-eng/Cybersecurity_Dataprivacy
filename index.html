@@ -8,218 +8,298 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root { --primary-cyan: #00f2fe; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #030712; color: white; overflow: hidden; cursor: crosshair; }
-        .main-bg {
-            background: linear-gradient(rgba(3, 7, 18, 0.4), rgba(3, 7, 18, 0.8)), 
-                        url('https://i.postimg.cc/vHYC8Cs7/slider-bg2-1.jpg');
-            background-size: cover; background-position: center; height: 100vh; width: 100vw;
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #030712; color: white; overflow: hidden; cursor: none; }
+        
+        /* SCANLINES */
+        body::before {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 255, 0, 0.06));
+            z-index: 200; background-size: 100% 2px, 3px 100%; pointer-events: none;
         }
-        .glass-panel { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; }
-        .nav-icon { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .nav-icon:hover { transform: translateY(-15px) scale(1.05); filter: drop-shadow(0 0 20px var(--primary-cyan)); }
-        
-        .bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; margin-bottom: 8px; font-size: 1.1rem; animation: slideUp 0.3s ease; }
-        .bot-bubble { background: rgba(255,255,255,0.1); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid rgba(0, 242, 254, 0.2); }
-        .user-bubble { background: #007bff; align-self: flex-end; border-bottom-right-radius: 2px; }
-        
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .typing { display: flex; gap: 4px; padding: 10px; }
-        .dot { width: 6px; height: 6px; background: #00f2fe; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out; }
-        .dot:nth-child(2) { animation-delay: 0.2s; }
-        .dot:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+        #custom-cursor { position: fixed; width: 10px; height: 10px; background: var(--primary-cyan); border-radius: 50%; pointer-events: none; z-index: 9999; box-shadow: 0 0 15px var(--primary-cyan); transition: transform 0.1s; }
 
-        .hacker-flicker { animation: flicker 0.15s infinite; }
-        @keyframes flicker { 0% { background: rgba(255, 0, 0, 0.2); } 50% { background: transparent; } 100% { background: rgba(255, 0, 0, 0.2); } }
+        #loader-screen { position: fixed; inset: 0; background: #000; z-index: 999; display: flex; flex-direction: column; items: center; justify-content: center; }
+        #loader-canvas { position: absolute; inset: 0; opacity: 0.2; }
+        #loader-terminal { position: relative; z-index: 1000; font-family: 'Courier New', monospace; color: #0f0; text-align: left; width: 90%; max-width: 500px; }
+        .access-box { color: #fff; background: #003300; border: 1px solid #0f0; padding: 10px; margin-top: 20px; text-align: center; font-weight: bold; display: block; width: 100%; text-shadow: 0 0 10px #0f0; }
         
-        .console-text { font-family: monospace; font-size: 10px; color: #00f2fe; opacity: 0.4; }
+        .glass-panel { background: rgba(5, 5, 5, 0.95); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 20px; box-shadow: 0 0 50px rgba(0, 242, 254, 0.15); }
+        .inner-card { background: #0a0a0a; border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .red-quote { background: rgba(127, 29, 29, 0.15); border-left: 4px solid #ef4444; padding: 12px; margin: 12px 0; font-size: 0.95rem; }
+        
+        .main-bg { background: radial-gradient(circle at center, rgba(0, 242, 254, 0.05) 0%, rgba(3, 7, 18, 1) 100%), url('https://i.postimg.cc/vHYC8Cs7/slider-bg2-1.jpg'); background-size: cover; background-position: center; height: 100vh; }
+        
+        .glitch:hover { animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite; }
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: -2px 0 #ff00c1, 2px 0 #00fff9; }
+            20% { transform: translate(-2px, 2px); text-shadow: 2px 0 #ff00c1, -2px 0 #00fff9; }
+            40% { transform: translate(-2px, -2px); text-shadow: -2px 0 #ff00c1, 2px 0 #00fff9; }
+            60% { transform: translate(2px, 2px); text-shadow: 2px 0 #ff00c1, -2px 0 #00fff9; }
+            80% { transform: translate(2px, -2px); text-shadow: -2px 0 #ff00c1, 2px 0 #00fff9; }
+            100% { transform: translate(0); }
+        }
+
+        .nav-icon { transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .nav-icon:hover { transform: translateY(-20px) scale(1.15) rotate(2deg); filter: drop-shadow(0 0 30px var(--primary-cyan)); }
+        
+        #group-terminal { display: none; position: fixed; inset: 0; background: #000; z-index: 100; color: #0f0; font-family: 'Courier New', monospace; padding: 30px; flex-direction: column; align-items: center; justify-content: center; }
+        #matrix-canvas { position: fixed; inset: 0; opacity: 0.2; pointer-events: none; }
+        #terminal-ui { position: relative; z-index: 102; width: 100%; max-width: 500px; text-align: left; background: rgba(0,10,0,0.8); padding: 30px; border: 2px solid #0f0; box-shadow: 0 0 40px rgba(0, 255, 0, 0.2); }
+        
+        .console-footer { font-family: monospace; font-size: 10px; color: #00f2fe; opacity: 0.7; letter-spacing: 2px; }
+        .glow-text { text-shadow: 0 0 15px rgba(0, 242, 254, 0.8); }
+        .manual-item { border-bottom: 1px solid rgba(0, 242, 254, 0.1); padding-bottom: 8px; transition: all 0.3s ease; }
+        .manual-item:hover { color: var(--primary-cyan); padding-left: 10px; border-bottom: 1px solid var(--primary-cyan); }
     </style>
 </head>
 <body>
 
-    <div class="main-bg flex items-center justify-center">
-        <div id="hub-ui" class="text-center z-10">
-            <h1 class="text-7xl font-extrabold mb-4 tracking-tighter italic">GROUP 1</h1>
-            <p class="text-cyan-400 font-medium tracking-[0.3em] mb-16 uppercase opacity-80 italic underline decoration-cyan-500 underline-offset-8">Cybersecurity Initiative</p>
-            
-            <div class="flex items-end justify-center gap-16 md:gap-32">
-                <div onclick="playSound(880); openModule('info')" class="group cursor-pointer flex flex-col items-center">
-                    <img src="https://i.postimg.cc/BQ2BjBTF/paper-removebg-preview.png" class="nav-icon w-40 h-auto">
-                    <div class="mt-4 text-xs font-bold opacity-0 group-hover:opacity-100 uppercase tracking-widest text-cyan-400">The Files</div>
-                </div>
-                <div onclick="playSound(1000); openModule('game')" class="group cursor-pointer flex flex-col items-center">
-                    <img src="https://i.postimg.cc/YSd3p21L/controller-removebg-preview.png" class="nav-icon w-56 h-auto">
-                    <div class="mt-4 px-10 py-4 bg-white text-black font-extrabold rounded-full hover:bg-cyan-400 transition-all uppercase">Start Mission</div>
-                </div>
-                <div onclick="playSound(880); openModule('practices')" class="group cursor-pointer flex flex-col items-center">
-                    <img src="https://i.postimg.cc/cLm7m1k2/notepad-removebg-preview.png" class="nav-icon w-40 h-auto">
-                    <div class="mt-4 text-xs font-bold opacity-0 group-hover:opacity-100 uppercase tracking-widest text-cyan-400">The Manual</div>
-                </div>
+    <div id="custom-cursor"></div>
+
+    <div id="loader-screen">
+        <canvas id="loader-canvas"></canvas>
+        <div id="loader-terminal">
+            <div id="loader-text" class="text-sm"></div>
+            <div id="access-btn-container" class="mt-8 hidden flex justify-center">
+                <button onclick="startMainSystem()" class="border-2 border-green-500 px-10 py-4 hover:bg-green-500 hover:text-black transition-all font-bold tracking-[5px] text-xs">INITIALIZE_CORE</button>
             </div>
         </div>
+    </div>
 
-        <div id="module-overlay" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-            <div id="module-panel" class="glass-panel w-full max-w-2xl h-[85vh] flex flex-col relative shadow-2xl">
-                <button onclick="playSound(440); closeModule()" class="absolute top-4 right-6 text-2xl opacity-50 hover:opacity-100 z-[70]">×</button>
-                <div id="module-content" class="p-8 flex-1 flex flex-col overflow-y-auto"></div>
-                <div class="p-2 console-text border-t border-white/5 overflow-hidden whitespace-nowrap">
-                    SYSTEM://ROOT/APEX_OS/CHAT_LOG... 0x882194 ERR_NONE... ENCRYPTED_TUNNEL_ACTIVE
+    <div id="main-wrapper" class="main-bg flex items-center justify-center px-4 hidden">
+        <div class="text-center z-10 w-full max-w-5xl">
+            <h1 class="text-7xl font-black mb-2 tracking-tighter italic glitch cursor-default glow-text uppercase">GROUP 1</h1>
+            <p class="text-cyan-400 font-bold tracking-[0.4em] mb-16 uppercase opacity-80 italic">--- Secure Community Model ---</p>
+            
+            <div class="flex items-center justify-center gap-4 md:gap-12">
+                <div onmouseenter="playSound(1200, 0.01)" onclick="playSound(880); openModule('info')" class="group cursor-pointer flex-1">
+                    <div class="h-44 flex items-center justify-center"><img src="https://i.postimg.cc/BQ2BjBTF/paper-removebg-preview.png" class="nav-icon w-32 md:w-44"></div>
+                    <div class="mt-4 text-[10px] font-black opacity-0 group-hover:opacity-100 tracking-[3px] text-cyan-400 transition-all uppercase italic">CYBERSECURITY & DATA PRIVACY</div>
+                </div>
+
+                <div onmouseenter="playSound(1200, 0.01)" onclick="playSound(1000); openModule('game')" class="group cursor-pointer flex-1">
+                    <div class="h-44 flex items-center justify-center"><img src="https://i.postimg.cc/YSd3p21L/controller-removebg-preview.png" class="nav-icon w-48 md:w-64"></div>
+                    <div class="mt-6 px-10 py-3 bg-cyan-400 text-black font-black rounded-sm hover:bg-white transition-all uppercase text-sm tracking-widest shadow-lg">Enter Protocol</div>
+                </div>
+
+                <div onmouseenter="playSound(1200, 0.01)" onclick="playSound(880); openModule('practices')" class="group cursor-pointer flex-1">
+                    <div class="h-44 flex items-center justify-center"><img src="https://i.postimg.cc/cLm7m1k2/notepad-removebg-preview.png" class="nav-icon w-32 md:w-44"></div>
+                    <div class="mt-4 text-[10px] font-black opacity-0 group-hover:opacity-100 tracking-[3px] text-cyan-400 transition-all uppercase italic">THE MANUAL</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <script>
-        const overlay = document.getElementById('module-overlay');
-        const container = document.getElementById('module-content');
-        const panel = document.getElementById('module-panel');
-        let gameStep = 0;
+    <div id="module-overlay" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4">
+        <div id="module-panel" class="glass-panel w-full max-w-2xl flex flex-col relative overflow-hidden">
+            <button onclick="playSound(440); closeModule()" class="absolute top-4 right-6 text-2xl opacity-40 hover:opacity-100 z-[70] hover:text-cyan-400">×</button>
+            <div id="module-content" class="p-10 flex-1 overflow-y-auto"></div>
+            <div class="p-4 console-footer border-t border-white/5 bg-black/60 flex justify-between items-center px-8">
+                <span>SECURED_PACKET_V1.0</span>
+                <span class="cursor-pointer hover:text-white transition-all underline underline-offset-4" onclick="revealGroup()">DECRYPT_CREDITS_</span>
+            </div>
+        </div>
+    </div>
 
-        // RESTORED SOUND SYSTEM
+    <div id="group-terminal">
+        <canvas id="matrix-canvas"></canvas>
+        <div id="terminal-ui">
+            <div id="terminal-content" class="mb-6 text-xs font-mono"></div>
+            <button onclick="hideTerminal()" class="w-full border border-green-500 py-3 text-[10px] font-bold hover:bg-green-500 hover:text-black transition tracking-[5px]">CLOSE_ENCRYPTED_STREAM</button>
+        </div>
+    </div>
+
+    <script>
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            if(Math.random() > 0.9) createParticle(e.clientX, e.clientY);
+        });
+
+        function createParticle(x, y) {
+            const p = document.createElement('div');
+            p.innerText = Math.random() > 0.5 ? "1" : "0";
+            p.style.position = 'fixed'; p.style.left = x + 'px'; p.style.top = y + 'px';
+            p.style.color = '#00f2fe'; p.style.fontSize = '8px'; p.style.pointerEvents = 'none';
+            p.style.zIndex = '9998'; p.style.opacity = '0.5';
+            document.body.appendChild(p);
+            p.animate([{ transform: 'translateY(0)', opacity: 0.5 }, { transform: 'translateY(20px)', opacity: 0 }], { duration: 1000 });
+            setTimeout(() => p.remove(), 1000);
+        }
+
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playSound(freq = 600) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        function playSound(freq = 600, vol = 0.05) {
+            try {
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } catch(e) {}
+        }
+
+        const overlay = document.getElementById('module-overlay'), container = document.getElementById('module-content');
+        const loaderScreen = document.getElementById('loader-screen'), mainWrapper = document.getElementById('main-wrapper');
+        const terminal = document.getElementById('group-terminal'), terminalContent = document.getElementById('terminal-content');
+
+        window.onload = function() {
+            initMatrix('loader-canvas'); initMatrix('matrix-canvas');
+            const lines = ["Initializing Neural Link...", "Syncing with Group_1 Satellites...", "Scanning for Local Vulnerabilities...", "Deploying Firewall...", "ACCESS_LEVEL: OMNISCIENT."];
+            lines.forEach((line, i) => {
+                setTimeout(() => {
+                    const p = document.createElement('p'); p.className = "mb-1";
+                    p.innerHTML = (i === 4) ? `<div class="access-box mt-4 font-mono">${line}</div>` : `> ${line}`;
+                    document.getElementById('loader-text').appendChild(p);
+                    playSound(300 + (i * 100), 0.02);
+                    if (i === 4) document.getElementById('access-btn-container').classList.remove('hidden');
+                }, i * 800);
+            });
+        };
+
+        function startMainSystem() { 
+            playSound(1000); 
+            loaderScreen.style.filter = "blur(20px)"; loaderScreen.style.opacity = "0";
+            setTimeout(() => { loaderScreen.style.display = 'none'; mainWrapper.classList.remove('hidden'); }, 600); 
         }
 
         function openModule(type) {
             overlay.classList.remove('hidden');
-            panel.classList.remove('hacker-flicker');
             if(type === 'info') {
-                container.innerHTML = `<h2 class="text-3xl font-bold mb-6 text-cyan-400 italic">Cybersecurity & Privacy</h2><p class="text-lg opacity-90 leading-relaxed">Listen, cybersecurity is our shield. Take <span class="font-bold text-white">Ransomware</span> for example—it's a virus that <span class="text-cyan-300">blocks access to your system</span> until you pay up. We also need <span class="font-bold text-white">Data Integrity</span> to make sure our info stays accurate and untampered.</p>`;
+                container.innerHTML = `<h2 class="text-3xl font-black mb-6 text-cyan-400 italic glow-text uppercase tracking-widest">Cybersecurity & Privacy</h2>
+                    <div class="inner-card"><p class="text-sm leading-relaxed opacity-90">Cybersecurity and privacy go hand in hand because you can have strong cybersecurity but poor privacy, meaning a company protects your data from outside threats perfectly but still collects too much personal information about you for their own gain..</p>
+                    <div class="red-quote italic">"Conversely, you can have good privacy but weak security where you share very little, yet your accounts are easily compromised due to lack of protection-such as when ransomware blocks access until payment is made."</div>
+                    <p class="mt-6 text-center text-cyan-400 font-bold tracking-[5px] text-[9px] uppercase">--- END OF TRANSMISSION ---</p></div>`;
             } else if (type === 'practices') {
-                container.innerHTML = `<h2 class="text-3xl font-bold mb-6 text-yellow-400 italic">The Handbook</h2><p class="text-lg opacity-90 leading-relaxed">1. Spotting a fake email? <span class="font-bold text-white uppercase underline">Close your browser immediately</span>. <br><br>2. Public Wi-Fi <span class="font-bold text-white">lacks encryption</span>, making it unsafe for banking or logins.</p>`;
-            } else {
-                showBriefing();
+    container.innerHTML = `
+        <h2 class="text-3xl font-black mb-6 text-yellow-400 italic glow-text uppercase tracking-widest">THE MANUAL</h2>
+        <div class="inner-card text-sm space-y-4 mb-4 leading-relaxed max-h-[400px] overflow-y-auto custom-scrollbar">
+            <p class="manual-item">1. Use strong, unique passwords and a password manager.</p>
+            <p class="manual-item">2. Enable Multi-Factor Authentication (MFA) on all accounts.</p>
+            <p class="manual-item">3. Turn off Bluetooth and AirDrop when not in use.</p>
+            <p class="manual-item">4. Don't install unusual apps or software you don't need.</p>
+            <p class="manual-item">5. Check app permissions to limit data access.</p>
+            <p class="manual-item">6. Use an antivirus to scan for hidden threats.</p>
+            <p class="manual-item">7. Avoid pirated software—they often hide malware.</p>
+            <p class="manual-item">8. Keep your software updated to patch security holes.</p>
+            <p class="manual-item">9. Back up your data regularly using the 3-2-1 rule.</p>
+            <p class="manual-item">10. Be cautious of phishing links and suspicious emails.</p>
+            <p class="manual-item">11. Use a VPN on public Wi-Fi networks.</p>
+            <p class="manual-item">12. Encrypt sensitive files before storing them in the cloud.</p>
+        </div>`;
+} else { showBriefing(); }
+        }
+
+        function revealGroup() {
+            playSound(1200); closeModule(); terminal.style.display = 'flex'; terminalContent.innerHTML = "";
+            const members = [
+                "// AGENT_LIST_RECOVERED:",
+                "> MALAZARTE, MHAEVYLLE", "> KIM, YEONAH", "> ALVAREZ, ADRIAN JOHANN",
+                "> ABONITALLA, ELYCAH", "> MACASAET, JOHN BASTI", "> LADSON, JUAN CARLOS",
+                "> MILLER, KIRZTEN ANN", "> MANZANO, MEGANNE AUDREY", "> SORIANO, ZUIAH LAYE",
+                "// END_OF_FILE"
+            ];
+            let i = 0;
+            function typeLine() {
+                if(i < members.length) {
+                    let p = document.createElement('p'); p.className = "mb-2 font-mono";
+                    terminalContent.appendChild(p); p.textContent = members[i];
+                    playSound(900, 0.02); i++; setTimeout(typeLine, 200);
+                }
             }
+            typeLine();
         }
 
-        function showBriefing() {
-            container.innerHTML = `
-                <div class="text-center my-auto">
-                    <h2 class="text-4xl font-black mb-4 uppercase text-white">Incoming Signal...</h2>
-                    <p class="text-xl opacity-80 mb-8 italic">"Hey. You've read the files, right? Let's see if you're as smart as you think you are. Answer my questions and don't make me wait."</p>
-                    <button onclick="playSound(1200); startGameChat()" class="bg-blue-600 px-10 py-4 rounded-full font-bold uppercase tracking-widest hover:scale-105 transition">Start Chat</button>
-                </div>`;
-        }
+        function hideTerminal() { terminal.style.display = 'none'; }
+        function showBriefing() { container.innerHTML = `<div class="text-center py-10 flex flex-col items-center justify-center h-full"><h2 class="text-4xl font-black mb-4 uppercase italic glow-text">SIGNAL INCOMING...</h2><p class="mb-8 italic opacity-60">"Hey. You've read the files, right? Let's see if you're as smart as you think you are. Answer my questions and don't make me wait."</p><button onclick="playSound(1000); startGameChat()" class="bg-cyan-500 text-black px-12 py-4 font-black uppercase tracking-widest hover:bg-white transition-all">Start Decryption</button></div>`; }
+        function startGameChat() { gameStep = 0; container.innerHTML = `<div id="chat-window" class="flex flex-col space-y-4 overflow-y-auto h-[300px] mb-4 pr-4"></div><div id="input-container" class="mt-auto border-t border-white/10 pt-6"></div>`; renderStep(); }
 
-        const mission = [
-            { bot: "Yo! Name's Apex. I've been watching you. What's your name? What should I call you?", type: "input" },
-            { bot: "Nice name. Let's see if you're worth my time. Say you're at a cafe. Safe to check your bank account on 'Free Public Wi-Fi'?", choices: ["Sure, why not", "No way, it's a trap"], correct: "No way, it's a trap", resp: "Spot on. Public Wi-Fi has no encryption—anyone can sniff your data." },
-            { bot: "Correct. What do you call a virus that locks your files and hihingan ka ng pera to unlock them?", choices: ["Ransomware", "Just a glitch"], correct: "Ransomware", resp: "Yup. Ransomware. It literally blocks access to your system until you pay." },
-            { bot: "Next. You get a suspicious email: 'Account hacked. Click here.' What's the protocol?", choices: ["Click it fast", "Close the browser immediately"], correct: "Close the browser immediately", resp: "Exactly. Close the browser immediately. Don't let them in." },
-            { bot: "Last one. Why do we even care about 'Data Integrity'?", choices: ["To keep data accurate/untampered", "To make my PC faster"], correct: "To keep data accurate/untampered", resp: "Bingo. Integrity means no one messed with your info." }
+        let gameStep = 0;
+        const missionData = [
+            { Max: "Yo! Name's Max. I've been watching you. What's your name?", type: "input" },
+            { Max: "Nice name. Let's see if you're worth my time. According to the Manual, what should you do to protect your accounts?", choices: ["Use strong passwords and a password manager", "Write passwords on a sticky note"], correct: "Use strong passwords and a password manager" },
+            { Max: "What's the advice about suspicious emails or links?", choices: ["Click on them immediately", "Be cautious of phishing links"], correct: "Be cautious of phishing links" },
+            { Max: "Why is it important to turn off Bluetooth and AirDrop when not in use?", choices: ["To save battery only", "To prevent unauthorized access"], correct: "To prevent unauthorized access" }
         ];
 
-        function startGameChat() {
-            gameStep = 0;
-            container.innerHTML = `<div id="chat-window" class="flex flex-col space-y-2 mb-4"></div><div id="input-container" class="mt-auto pt-4"></div>`;
-            renderStep();
-        }
-
-        function showTyping(callback) {
-            const chat = document.getElementById('chat-window');
-            const typingDiv = document.createElement('div');
-            typingDiv.id = "typing-dots";
-            typingDiv.className = "typing";
-            typingDiv.innerHTML = `<div class="dot"></div><div class="dot"></div><div class="dot"></div>`;
-            chat.appendChild(typingDiv);
-            container.scrollTop = container.scrollHeight;
-            setTimeout(() => { typingDiv.remove(); callback(); }, 1200);
-        }
-
         function renderStep() {
-            showTyping(() => {
-                playSound(600); // MESSAGE IN SOUND
-                const step = mission[gameStep];
-                const chat = document.getElementById('chat-window');
-                const botBubble = document.createElement('div');
-                botBubble.className = "bubble bot-bubble";
-                botBubble.innerHTML = `<p class="text-xs opacity-50 mb-1">Apex</p>${step.bot}`;
-                chat.appendChild(botBubble);
-                
-                const inputArea = document.getElementById('input-container');
-                inputArea.innerHTML = ""; 
+            const chat = document.getElementById('chat-window');
+            const dots = document.createElement('div');
+            dots.className = "self-start bg-white/5 p-4 rounded-xl flex gap-2";
+            dots.innerHTML = `<div class="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping"></div><div class="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping [animation-delay:0.2s]"></div>`;
+            chat.appendChild(dots); chat.scrollTop = chat.scrollHeight;
 
+            setTimeout(() => {
+                dots.remove(); playSound(600);
+                const step = missionData[gameStep];
+                const botMsg = document.createElement('div');
+                botMsg.className = "self-start bg-white/5 p-4 border-l-2 border-cyan-500 max-w-[90%] text-sm font-mono";
+                botMsg.innerHTML = `<span class="text-cyan-400 text-[9px] block mb-2">[MAX_LINK]</span>${step.Max}`;
+                chat.appendChild(botMsg);
+                
+                const inputArea = document.getElementById('input-container'); inputArea.innerHTML = "";
                 if(step.type === 'input') {
-                    inputArea.innerHTML = `<div class="flex gap-2"><input id="user-text" type="text" class="flex-1 bg-white/10 p-4 rounded-xl outline-none border border-white/20" placeholder="Type name here..."><button onclick="playSound(1000); handleInput()" class="bg-blue-600 px-6 rounded-xl font-bold">SEND</button></div>`;
+                    inputArea.innerHTML = `<div class="flex gap-2"><input id="user-text" type="text" class="flex-1 bg-transparent border border-white/20 p-4 font-mono text-sm outline-none focus:border-cyan-400" placeholder="Type name..."><button onclick="handleInput()" class="bg-white text-black px-8 font-black text-xs">OK</button></div>`;
                 } else {
                     step.choices.forEach(c => {
                         const btn = document.createElement('button');
-                        btn.className = "bg-white/5 border border-white/10 p-4 rounded-xl text-left hover:bg-blue-600 transition font-bold mb-2 w-full";
-                        btn.innerText = c;
-                        btn.onclick = () => { playSound(1000); checkAnswer(c); };
+                        btn.className = "w-full mb-3 p-4 bg-white/5 border border-white/10 text-left hover:bg-cyan-500 hover:text-black transition-all text-xs font-mono uppercase tracking-widest";
+                        btn.innerText = c; btn.onclick = () => { playSound(880); checkAnswer(c); };
                         inputArea.appendChild(btn);
                     });
                 }
-                container.scrollTop = container.scrollHeight;
-            });
+                chat.scrollTop = chat.scrollHeight;
+            }, 1000);
         }
 
         function handleInput() {
-            const inputField = document.getElementById('user-text');
-            const val = inputField.value.trim();
+            const val = document.getElementById('user-text').value.trim();
             if(!val) return;
-            
-            const chat = document.getElementById('chat-window');
-            const userBubble = document.createElement('div');
-            userBubble.className = "bubble user-bubble";
-            userBubble.innerText = val;
-            chat.appendChild(userBubble);
-            
-            gameStep++;
-            renderStep();
+            playSound(1000); addUserBubble(val); gameStep++; renderStep();
         }
 
         function checkAnswer(ans) {
-            const step = mission[gameStep];
-            const chat = document.getElementById('chat-window');
-            document.getElementById('input-container').innerHTML = "";
-
-            const userBubble = document.createElement('div');
-            userBubble.className = "bubble user-bubble";
-            userBubble.innerText = ans;
-            chat.appendChild(userBubble);
-
+            addUserBubble(ans);
+            const step = missionData[gameStep];
             if(ans === step.correct) {
-                const respBubble = document.createElement('div');
-                respBubble.className = "bubble bot-bubble italic text-cyan-300";
-                respBubble.innerText = step.resp;
-                chat.appendChild(respBubble);
                 gameStep++;
-                if(gameStep < mission.length) setTimeout(renderStep, 1000);
-                else setTimeout(finishGame, 1500);
+                if(gameStep < missionData.length) setTimeout(renderStep, 500);
+                else setTimeout(finishGame, 1000);
             } else {
-                playSound(200); // FAIL SOUND
-                const error = document.createElement('div');
-                error.className = "bubble bot-bubble text-red-400 font-bold";
-                error.innerText = "FAIL. Resetting connection. Read the manual again!";
-                chat.appendChild(error);
-                setTimeout(startGameChat, 3000);
+                playSound(200); alert("CRITICAL ERROR: SYSTEM RESET."); startGameChat();
             }
-            container.scrollTop = container.scrollHeight;
+        }
+
+        function addUserBubble(txt) {
+            const chat = document.getElementById('chat-window');
+            const userB = document.createElement('div');
+            userB.className = "self-end bg-cyan-400 text-black p-4 text-xs font-black uppercase tracking-widest";
+            userB.innerText = txt; chat.appendChild(userB); chat.scrollTop = chat.scrollHeight;
         }
 
         function finishGame() {
-            playSound(300); // REVEAL SOUND
-            panel.classList.add('hacker-flicker');
-            container.innerHTML = `
-                <div class="text-center my-auto">
-                    <h2 class="text-5xl font-black text-red-500 mb-4 tracking-tighter uppercase">ACCESS EXPOSED</h2>
-                    <p class="text-xl opacity-80 mb-10 italic">
-                        "Not bad. You're sharper than I thought. Full disclosure? I'm the one who's been trying to get into your system this whole time. I was testing you. Stay smart, or next time, I won't just be 'chatting'."
-                    </p>
-                    <p class="text-green-400 font-bold mb-8 underline">Apex has left the server.</p>
-                    <button onclick="playSound(440); closeModule()" class="bg-white text-black px-12 py-4 rounded-full font-extrabold uppercase hover:bg-red-500 hover:text-white transition-all">Logout Securely</button>
-                </div>`;
+            playSound(300); document.getElementById('module-panel').classList.add('hacker-flicker');
+            container.innerHTML = `<div class="text-center py-10 flex flex-col items-center justify-center h-full"><h2 class="text-5xl font-black text-white mb-4 uppercase italic">MISSION COMPLETE</h2><p class="mb-10 text-cyan-400 font-mono text-xs">SECURITY_CLEARANCE_LEVEL_MAX_GRANTED</p><button onclick="closeModule()" class="bg-white text-black px-12 py-5 font-black uppercase text-xs tracking-[10px]">EXIT</button></div>`;
         }
 
-        function closeModule() { overlay.classList.add('hidden'); panel.classList.remove('hacker-flicker'); }
+        function closeModule() { overlay.classList.add('hidden'); }
+
+        function initMatrix(canvasId) {
+            const canvas = document.getElementById(canvasId); const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const drops = Array(Math.floor(canvas.width / 16)).fill(1);
+            function draw() {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#0f0"; ctx.font = "16px monospace";
+                drops.forEach((y, i) => {
+                    ctx.fillText(Math.floor(Math.random()*2), i * 16, y * 16);
+                    if (y * 16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                });
+            }
+            setInterval(draw, 33);
+        }
     </script>
 </body>
 </html>
